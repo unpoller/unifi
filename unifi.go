@@ -361,36 +361,61 @@ func (u *Unifi) GetServerData() (*ServerStatus, error) {
 // populateVersionFromSysinfo fetches the Network version from the sysinfo endpoint
 // and stores it in ServerStatus. Used as a fallback when /status omits server_version.
 func (u *Unifi) populateVersionFromSysinfo() {
-	path := fmt.Sprintf(APISysinfoPath, "default")
+	u.DebugLog("server_version absent from /status; falling back to sysinfo for version")
 
+	version, err := u.sysinfoVersion("default")
+	if err != nil && !errors.Is(err, ErrEndpointNotFound) {
+		// The "default" site does not exist on every controller (for example after a
+		// restore or on UniFi OS Server, where the only site can have a random
+		// internal name). UniFi then answers 403 api.err.NoPermission. Retry with the
+		// first site the logged-in user can see.
+		if sites, sErr := u.GetSites(); sErr == nil {
+			for _, site := range sites {
+				if site == nil || site.Name == "" || site.Name == "default" {
+					continue
+				}
+
+				u.DebugLog("populateVersionFromSysinfo: site \"default\" failed (%v); retrying with site %q", err, site.Name)
+				version, err = u.sysinfoVersion(site.Name)
+
+				break
+			}
+		}
+	}
+
+	switch {
+	case errors.Is(err, ErrEndpointNotFound):
+		// Older controllers that don't expose sysinfo return 404. This is expected;
+		// ServerVersion stays empty and MajorVersion() returns 0.
+		u.DebugLog("populateVersionFromSysinfo: sysinfo not available on this controller (404) — ServerVersion will be empty")
+	case err != nil:
+		u.ErrorLog("populateVersionFromSysinfo: %v — ServerVersion will be empty, version-gated behavior may be incorrect", err)
+	case version == "":
+		u.DebugLog("populateVersionFromSysinfo: sysinfo returned no entries — ServerVersion will be empty")
+	default:
+		u.ServerVersion = version
+		u.DebugLog("populateVersionFromSysinfo: resolved ServerVersion to %q", u.ServerVersion)
+	}
+}
+
+// sysinfoVersion returns the Network application version reported by the sysinfo
+// endpoint of the given site, or an empty string if the response has no entries.
+func (u *Unifi) sysinfoVersion(site string) (string, error) {
 	var response struct {
 		Data []struct {
 			Version string `json:"version"`
 		} `json:"data"`
 	}
 
-	u.DebugLog("server_version absent from /status; falling back to sysinfo for version")
-
-	if err := u.GetData(path, &response); err != nil {
-		if errors.Is(err, ErrEndpointNotFound) {
-			// Older controllers that don't expose sysinfo return 404. This is expected;
-			// ServerVersion stays empty and MajorVersion() returns 0.
-			u.DebugLog("populateVersionFromSysinfo: sysinfo not available on this controller (404) — ServerVersion will be empty")
-		} else {
-			u.ErrorLog("populateVersionFromSysinfo: %v — ServerVersion will be empty, version-gated behavior may be incorrect", err)
-		}
-
-		return
+	if err := u.GetData(fmt.Sprintf(APISysinfoPath, site), &response); err != nil {
+		return "", err
 	}
 
 	if len(response.Data) == 0 {
-		u.DebugLog("populateVersionFromSysinfo: sysinfo returned no entries — ServerVersion will be empty")
-
-		return
+		return "", nil
 	}
 
-	u.ServerVersion = response.Data[0].Version
-	u.DebugLog("populateVersionFromSysinfo: resolved ServerVersion to %q", u.ServerVersion)
+	return response.Data[0].Version, nil
 }
 
 // GetData makes a unifi request and unmarshals the response into a provided pointer.
