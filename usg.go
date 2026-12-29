@@ -73,43 +73,43 @@ type USG struct {
 
 // Uplink is the Internet connection (or uplink) on a UniFi device.
 type Uplink struct {
-	BytesR           FlexInt  `json:"bytes-r"`
-	Drops            FlexInt  `json:"drops"`
-	Enable           FlexBool `json:"enable,omitempty"`
-	FullDuplex       FlexBool `json:"full_duplex"`
-	Gateways         []string `fakesize:"5"                       json:"gateways,omitempty"`
-	IP               string   `fake:"{ipv4address}"               json:"ip"`
-	Latency          FlexInt  `json:"latency"`
-	Mac              string   `json:"mac,omitempty"`
-	MaxSpeed         FlexInt  `json:"max_speed"`
-	Media            string   `json:"media"`
-	Name             string   `fake:"{animal}"                    json:"name"`
-	Nameservers      []string `json:"nameservers"`
-	Netmask          string   `json:"netmask"`
-	NumPort          FlexInt  `json:"num_port"`
-	PortIdx          FlexInt  `json:"port_idx"`
-	RxBytes          FlexInt  `json:"rx_bytes"`
-	RxBytesR         FlexInt  `json:"rx_bytes-r"`
-	RxDropped        FlexInt  `json:"rx_dropped"`
-	RxErrors         FlexInt  `json:"rx_errors"`
-	RxMulticast      FlexInt  `json:"rx_multicast"`
-	RxPackets        FlexInt  `json:"rx_packets"`
-	RxRate           FlexInt  `json:"rx_rate"`
-	Speed            FlexInt  `json:"speed"`
-	SpeedtestLastrun FlexInt  `json:"speedtest_lastrun,omitempty"`
-	SpeedtestPing    FlexInt  `json:"speedtest_ping,omitempty"`
-	SpeedtestStatus  string   `json:"speedtest_status,omitempty"`
-	TxBytes          FlexInt  `json:"tx_bytes"`
-	TxBytesR         FlexInt  `json:"tx_bytes-r"`
-	TxDropped        FlexInt  `json:"tx_dropped"`
-	TxErrors         FlexInt  `json:"tx_errors"`
-	TxPackets        FlexInt  `json:"tx_packets"`
-	TxRate           FlexInt  `json:"tx_rate"`
-	Type             string   `json:"type"`
-	Up               FlexBool `json:"up"`
-	Uptime           FlexInt  `json:"uptime"`
-	XputDown         FlexInt  `json:"xput_down,omitempty"`
-	XputUp           FlexInt  `json:"xput_up,omitempty"`
+	BytesR           FlexInt     `json:"bytes-r"`
+	Drops            FlexInt     `json:"drops"`
+	Enable           FlexBool    `json:"enable,omitempty"`
+	FullDuplex       FlexBool    `json:"full_duplex"`
+	Gateways         []string    `fakesize:"5"                       json:"gateways,omitempty"`
+	IP               string      `fake:"{ipv4address}"               json:"ip"`
+	Latency          FlexInt     `json:"latency"`
+	Mac              string      `json:"mac,omitempty"`
+	MaxSpeed         FlexInt     `json:"max_speed"`
+	Media            string      `json:"media"`
+	Name             string      `fake:"{animal}"                    json:"name"`
+	Nameservers      Nameservers `json:"nameservers"`
+	Netmask          string      `json:"netmask"`
+	NumPort          FlexInt     `json:"num_port"`
+	PortIdx          FlexInt     `json:"port_idx"`
+	RxBytes          FlexInt     `json:"rx_bytes"`
+	RxBytesR         FlexInt     `json:"rx_bytes-r"`
+	RxDropped        FlexInt     `json:"rx_dropped"`
+	RxErrors         FlexInt     `json:"rx_errors"`
+	RxMulticast      FlexInt     `json:"rx_multicast"`
+	RxPackets        FlexInt     `json:"rx_packets"`
+	RxRate           FlexInt     `json:"rx_rate"`
+	Speed            FlexInt     `json:"speed"`
+	SpeedtestLastrun FlexInt     `json:"speedtest_lastrun,omitempty"`
+	SpeedtestPing    FlexInt     `json:"speedtest_ping,omitempty"`
+	SpeedtestStatus  string      `json:"speedtest_status,omitempty"`
+	TxBytes          FlexInt     `json:"tx_bytes"`
+	TxBytesR         FlexInt     `json:"tx_bytes-r"`
+	TxDropped        FlexInt     `json:"tx_dropped"`
+	TxErrors         FlexInt     `json:"tx_errors"`
+	TxPackets        FlexInt     `json:"tx_packets"`
+	TxRate           FlexInt     `json:"tx_rate"`
+	Type             string      `json:"type"`
+	Up               FlexBool    `json:"up"`
+	Uptime           FlexInt     `json:"uptime"`
+	XputDown         FlexInt     `json:"xput_down,omitempty"`
+	XputUp           FlexInt     `json:"xput_up,omitempty"`
 }
 
 // Wan is a Wan interface on a USG or UDM.
