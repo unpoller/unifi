@@ -42,7 +42,47 @@ func (u *Unifi) GetIntegrationDeviceStats(site *IntegrationSite, deviceID string
 		return nil, fmt.Errorf("parsing device stats for site %s device %s: %w", site.Name, deviceID, err)
 	}
 
+	// The response does not name its device: the ID is only in the request path. Without
+	// this every device's stats carry an empty DeviceID and cannot be told apart.
+	if stats.DeviceID == "" {
+		stats.DeviceID = deviceID
+	}
+
 	return &stats, nil
+}
+
+// UnmarshalJSON accepts the statistics as the Integration/v1 API returns them: one "uplink"
+// object and the radios nested under "interfaces", e.g.
+//
+//	{"uptimeSec":1771318,"uplink":{"txRateBps":0,"rxRateBps":0},
+//	 "interfaces":{"radios":[{"frequencyGHz":5,"txRetriesPct":0.0}]}}
+//
+// They are stored in Uplinks and Radios. The flat "uplinks" and "radios" arrays this type
+// was first written for still decode, and win when both shapes are present.
+func (s *IntegrationDeviceStats) UnmarshalJSON(data []byte) error {
+	type plain IntegrationDeviceStats
+
+	nested := struct {
+		*plain
+		Uplink     *IntegrationDeviceUplinkStats `json:"uplink"`
+		Interfaces struct {
+			Radios []IntegrationDeviceRadioStats `json:"radios"`
+		} `json:"interfaces"`
+	}{plain: (*plain)(s)}
+
+	if err := json.Unmarshal(data, &nested); err != nil {
+		return err
+	}
+
+	if len(s.Radios) == 0 {
+		s.Radios = nested.Interfaces.Radios
+	}
+
+	if len(s.Uplinks) == 0 && nested.Uplink != nil {
+		s.Uplinks = []IntegrationDeviceUplinkStats{*nested.Uplink}
+	}
+
+	return nil
 }
 
 // GetAllIntegrationDeviceStats returns statistics for all devices in a site.
