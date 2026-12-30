@@ -107,7 +107,10 @@ func (u *Unifi) GetAllIntegrationDeviceStats(site *IntegrationSite) ([]*Integrat
 	u.DebugLog("Polling Integration/v1 for all device stats, site %s", site.Name)
 
 	type integrationDeviceID struct {
-		ID string `json:"id"`
+		ID    string `json:"id"`
+		Name  string `json:"name"`
+		Model string `json:"model"`
+		MAC   string `json:"macAddress"`
 	}
 
 	devPath := fmt.Sprintf(APIIntegrationDevicesPath, site.ID)
@@ -137,6 +140,12 @@ func (u *Unifi) GetAllIntegrationDeviceStats(site *IntegrationSite) ([]*Integrat
 
 			return result, fmt.Errorf("fetching stats for device %s in site %s: %w", dev.ID, site.Name, err)
 		}
+
+		stats.Name = dev.Name
+		stats.Model = dev.Model
+		stats.MAC = dev.MAC
+		stats.SiteName = site.Name
+		stats.SourceName = u.URL
 
 		result = append(result, stats)
 	}
