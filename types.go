@@ -358,6 +358,14 @@ type IntegrationDeviceStats struct {
 	Radios               []IntegrationDeviceRadioStats  `json:"radios"`
 	Uplinks              []IntegrationDeviceUplinkStats `json:"uplinks"`
 	UptimeSec            FlexInt                        `json:"uptimeSec"`
+
+	// Not in the statistics response: GetAllIntegrationDeviceStats copies these from the
+	// device list, the site and the controller, so a device can be told from its ID alone.
+	Name       string `json:"-"`
+	Model      string `json:"-"`
+	MAC        string `json:"-"`
+	SiteName   string `json:"-"`
+	SourceName string `json:"-"`
 }
 
 // WifiBroadcastSecurityConfiguration holds security settings for a WiFi broadcast.
