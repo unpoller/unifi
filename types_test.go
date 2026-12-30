@@ -129,3 +129,17 @@ func TestFlexTemp(t *testing.T) {
 	var nilTemp *unifi.FlexTemp
 	a.Equal(0.0, nilTemp.CelsiusSafe())
 }
+
+func TestFlexTempFahrenheit(t *testing.T) {
+	t.Parallel()
+
+	a := assert.New(t)
+
+	for celsius, fahrenheit := range map[float64]float64{-40: -40, 0: 32, 37.5: 99.5, 55: 131, 100: 212} {
+		temp := unifi.NewFlexTemp(celsius)
+
+		a.InDelta(fahrenheit, temp.Fahrenheit(), 0.0001, "%v C", celsius)
+		a.Equal(int(fahrenheit), temp.FahrenheitInt(), "%v C", celsius)
+		a.Equal(int64(fahrenheit), temp.FahrenheitInt64(), "%v C", celsius)
+	}
+}

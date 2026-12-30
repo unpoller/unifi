@@ -1237,7 +1237,7 @@ func (f *FlexTemp) CelsiusInt64() int64 {
 }
 
 func (f *FlexTemp) Fahrenheit() float64 {
-	return (f.Val * (9 / 5)) + 32
+	return f.Val*9/5 + 32
 }
 
 func (f *FlexTemp) FahrenheitInt() int {
